@@ -29,15 +29,15 @@ loadEnv({ path: path.resolve(__dirname, "../.env.local") });
 import {
   extractLandingPageSections,
   getMissingSections,
-} from "../src/scraper/extract";
-import { buildAnalysisContext } from "../src/ai/services/contextBuilder";
-import { streamAnalysis } from "../src/ai/services/openaiClient";
+} from "@/scraper/extract";
+import { buildAnalysisContext } from "@/ai/services/contextBuilder";
+import { streamAnalysis } from "@/ai/services/openaiClient";
 import {
   computeOverallMatchScore,
   getScoreBand,
   type ScoreBand,
-} from "../src/ai/services/scoring";
-import type { AiAnalysis } from "../src/ai/schemas/analysis";
+} from "@/ai/services/scoring";
+import type { AiAnalysis } from "@/ai/schemas/analysis";
 import { evalCases, bandIndex, type EvalCase } from "./cases";
 import { runVoiceCheck } from "./voiceCheck";
 
