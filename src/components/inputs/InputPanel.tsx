@@ -30,16 +30,23 @@ const isUrlValid = (value: string) => {
   }
 };
 
-export function InputPanel({ phase, statusMessage, onAnalyze }: InputPanelProps) {
+export function InputPanel({
+  phase,
+  statusMessage,
+  onAnalyze,
+}: InputPanelProps) {
   const [landingUrl, setLandingUrl] = useState("");
   const [adCopy, setAdCopy] = useState("");
-  const { images, addFiles, removeImage, clearImages, imageError, maxImages } = useAdImages();
+  const { images, addFiles, removeImage, clearImages, imageError, maxImages } =
+    useAdImages();
 
-  const isBusy = phase === "scraping" || phase === "analyzing" || phase === "streaming";
+  const isBusy =
+    phase === "scraping" || phase === "analyzing" || phase === "streaming";
   const urlTouchedInvalid = landingUrl.length > 0 && !isUrlValid(landingUrl);
+  const hasAdContent = adCopy.trim().length > 0 || images.length > 0;
   const canSubmit = useMemo(
-    () => isUrlValid(landingUrl) && !isBusy,
-    [landingUrl, isBusy]
+    () => isUrlValid(landingUrl) && hasAdContent && !isBusy,
+    [landingUrl, hasAdContent, isBusy],
   );
 
   return (
@@ -49,11 +56,13 @@ export function InputPanel({ phase, statusMessage, onAnalyze }: InputPanelProps)
           <div className="flex size-6 items-center justify-center rounded-md bg-accent/15">
             <Sparkles className="size-3.5 text-accent" />
           </div>
-          <h1 className="text-sm font-semibold tracking-tight">Helium Fit Analyzer</h1>
+          <h1 className="text-sm font-semibold tracking-tight">
+            Helium Fit Analyzer
+          </h1>
         </div>
         <p className="mt-2 text-xs leading-relaxed text-muted">
-          Compare an advertisement against the landing page it sends traffic to, and surface
-          where the promise breaks down.
+          Compare an advertisement against the landing page it sends traffic to,
+          and surface where the promise breaks down.
         </p>
       </div>
 
@@ -71,9 +80,13 @@ export function InputPanel({ phase, statusMessage, onAnalyze }: InputPanelProps)
           aria-invalid={urlTouchedInvalid}
         />
         {urlTouchedInvalid && (
-          <p className="text-xs text-score-poor">Enter a full URL, including https://</p>
+          <p className="text-xs text-score-poor">
+            Enter a full URL, including https://
+          </p>
         )}
-        <p className="text-[11px] text-muted-2">Required. We&apos;ll scrape this page live.</p>
+        <p className="text-[11px] text-muted-2">
+          Required. We&apos;ll scrape this page live.
+        </p>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -86,7 +99,9 @@ export function InputPanel({ phase, statusMessage, onAnalyze }: InputPanelProps)
           disabled={isBusy}
           rows={6}
         />
-        <p className="text-[11px] text-muted-2">Optional if you upload ad screenshots instead.</p>
+        <p className="text-[11px] text-muted-2">
+          Optional if you upload ad screenshots instead — you need at least one.
+        </p>
       </div>
 
       <AdImageUpload
@@ -103,6 +118,11 @@ export function InputPanel({ phase, statusMessage, onAnalyze }: InputPanelProps)
           <p className="flex items-center gap-2 text-xs text-muted">
             <Loader2 className="size-3.5 animate-spin text-accent" />
             {statusMessage || "Working…"}
+          </p>
+        )}
+        {!isBusy && isUrlValid(landingUrl) && !hasAdContent && (
+          <p className="text-xs text-muted-2">
+            Add ad copy or an ad image to compare against the landing page.
           </p>
         )}
         <Button

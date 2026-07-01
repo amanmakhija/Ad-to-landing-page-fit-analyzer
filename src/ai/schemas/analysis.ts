@@ -116,19 +116,25 @@ export const fitReportSchema = aiAnalysisSchema.extend({
 export type FitReport = z.infer<typeof fitReportSchema>;
 
 /** Request body accepted by POST /api/analyze */
-export const analyzeRequestSchema = z.object({
-  landingUrl: z.string().url("Enter a valid landing page URL."),
-  adCopy: z.string().max(8000).optional().default(""),
-  adImages: z
-    .array(
-      z.object({
-        dataUrl: z.string().startsWith("data:image/"),
-        name: z.string().optional(),
-      }),
-    )
-    .max(4, "Up to 4 ad images are supported.")
-    .optional()
-    .default([]),
-});
+export const analyzeRequestSchema = z
+  .object({
+    landingUrl: z.string().url("Enter a valid landing page URL."),
+    adCopy: z.string().max(8000).optional().default(""),
+    adImages: z
+      .array(
+        z.object({
+          dataUrl: z.string().startsWith("data:image/"),
+          name: z.string().optional(),
+        }),
+      )
+      .max(4, "Up to 4 ad images are supported.")
+      .optional()
+      .default([]),
+  })
+  .refine((data) => data.adCopy.trim().length > 0 || data.adImages.length > 0, {
+    message:
+      "Add ad copy or at least one ad image — there's nothing to compare against the landing page otherwise.",
+    path: ["adCopy"],
+  });
 
 export type AnalyzeRequest = z.infer<typeof analyzeRequestSchema>;

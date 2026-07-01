@@ -61,10 +61,11 @@ function textOf($el: cheerio.Cheerio<AnyNode>): string {
 function pickBySelectors(
   $: cheerio.CheerioAPI,
   selectors: string[],
+  minLength = 20,
 ): cheerio.Cheerio<AnyNode> | null {
   for (const sel of selectors) {
     const found = $(sel).first();
-    if (found.length && textOf(found).length > 20) return found;
+    if (found.length && textOf(found).length > minLength) return found;
   }
   return null;
 }
@@ -118,16 +119,15 @@ export function extractLandingPageSections(html: string): LandingPageSections {
     null;
 
   // --- Navigation ---
-  const navEl = pickBySelectors($, [
-    "nav",
-    "header nav",
-    "[role='navigation']",
-    "header",
-  ]);
+  const navEl = pickBySelectors(
+    $,
+    ["nav", "header nav", "[role='navigation']", "header"],
+    5,
+  );
   const navigation = navEl ? clampText(textOf(navEl), 600) : null;
 
   // --- Footer ---
-  const footerEl = pickBySelectors($, ["footer", "[role='contentinfo']"]);
+  const footerEl = pickBySelectors($, ["footer", "[role='contentinfo']"], 5);
   const footer = footerEl ? clampText(textOf(footerEl), 600) : null;
 
   // --- Hero: first meaningful heading + surrounding content above the fold ---

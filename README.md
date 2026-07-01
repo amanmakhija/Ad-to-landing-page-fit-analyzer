@@ -93,7 +93,8 @@ npm run dev      # local dev server
 npm run build    # production build
 npm run lint     # eslint
 npx tsc --noEmit # type-check
-npm run eval     # run the eval suite against the real model (needs OPENAI_API_KEY)
+npm run test     # fast unit tests (no API calls, no network)
+npm run eval     # eval suite against the real model (needs OPENAI_API_KEY)
 ```
 
 ## Evals
@@ -149,7 +150,37 @@ Other things on the list: a persisted history (Supabase) so a report survives
 a refresh, and expanding the eval set past the three cases here — particularly
 one that exercises the image-upload path end to end.
 
+## Testing
 
+Two separate layers, deliberately not merged into one:
+
+- **`npm run test`** (vitest) — fast, free, deterministic. Covers the pure
+  logic that has nothing to do with the model: `computeOverallMatchScore`'s
+  weighting math, `getScoreBand`'s boundaries, the scraper's section
+  extraction against fixture HTML, and the SSRF guard's IP-range blocking.
+  No network calls, safe to run on every save or in CI on every PR.
+- **`npm run eval`** (see above) — slow, costs tokens, calls the real model.
+  Tests the thing vitest can't: whether the *prompt* still produces
+  well-grounded, correctly-banded output.
+
+## Security: SSRF protection on the scraper
+
+`/api/analyze` accepts a `landingUrl` from the client and fetches it
+server-side — which means, without a check, someone could point it at
+`http://localhost:PORT`, an internal service on the deployment's network, or
+a cloud metadata endpoint (`169.254.169.254`) and use this route as a proxy
+into infrastructure that should never be reachable from client input.
+
+`src/scraper/ssrfGuard.ts` resolves the hostname and blocks private, loopback,
+link-local, and reserved IP ranges (IPv4 and IPv6) before the fetch happens,
+and `fetchPage.ts` re-validates on every redirect hop rather than only the
+original URL, since an attacker-controlled redirect could otherwise bypass a
+check done once at the start. This is a meaningful baseline, not a complete
+defense — see the comment at the top of `ssrfGuard.ts` for the DNS-rebinding
+edge case it doesn't close and what a production deployment would want
+instead (an egress proxy or network-level allowlist).
+
+## Known limitations
 
 - Scraping is heuristic (selector + keyword based). Highly unconventional
   page structures, JS-rendered-only content, or pages behind bot protection
